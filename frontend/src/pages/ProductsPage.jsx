@@ -5,12 +5,19 @@ import ProductForm from "../components/ProductForm.jsx";
 import Game from "../components/Game.jsx";
 import PhotoModal from "../components/PhotoModal.jsx";
 import { readPhoto } from "../photo.js";
-import { createProduct, deleteProduct, fetchProducts, updateProduct } from "../api.js";
+import {
+  createProduct,
+  deleteProduct,
+  fetchCategories,
+  fetchProducts,
+  updateProduct,
+} from "../api.js";
 import styles from "./ProductsPage.module.css";
 
 export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [photoError, setPhotoError] = useState("");
@@ -20,8 +27,15 @@ export default function ProductsPage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchProducts();
-        if (!ignore) setProducts(data);
+        // the two requests start at the same time
+        const [productsData, categoriesData] = await Promise.all([
+          fetchProducts(),
+          fetchCategories(),
+        ]);
+        if (!ignore) {
+          setProducts(productsData);
+          setCategories(categoriesData);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -37,7 +51,7 @@ export default function ProductsPage() {
   // Server first, then state: only what was saved reaches the screen
   async function handleAdd(product) {
     const created = await createProduct(product); // the server returns the item with its id
-    setProducts((prev) => [...prev, created]);
+    setProducts((prev) => [created, ...prev]); // the newest first, like the server
   }
 
   async function handleToggle(id) {
@@ -130,7 +144,11 @@ export default function ProductsPage() {
         <section className="panel">
           <h2 className={styles.panelTitle}>Add product</h2>
           <p className={styles.panelSubtitle}>New item in stock</p>
-          <ProductForm onAdd={handleAdd} existingNames={products.map((p) => p.name)} />
+          <ProductForm
+            categories={categories}
+            onSubmit={handleAdd}
+            existingNames={products.map((p) => p.name)}
+          />
         </section>
 
         <section className="panel">

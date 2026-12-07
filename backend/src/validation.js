@@ -51,7 +51,10 @@ export function validateProduct(body, { partial = false } = {}) {
     data.quantity = 0;
   }
 
-  if (body.photo !== undefined) {
+  // null removes the photo
+  if (body.photo === null) {
+    data.photo = null;
+  } else if (body.photo !== undefined) {
     if (
       typeof body.photo !== "string" ||
       body.photo.length > PHOTO_MAX_CHARS ||
@@ -60,6 +63,16 @@ export function validateProduct(body, { partial = false } = {}) {
       errors.push("photo must be a JPG, PNG or WEBP image of at most 3 MB");
     } else {
       data.photo = body.photo;
+    }
+  }
+
+  // null or missing means no category
+  if (!partial || body.category_id !== undefined) {
+    const c = body.category_id ?? null;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      errors.push("category_id must be a valid id or null");
+    } else {
+      data.category_id = c;
     }
   }
 

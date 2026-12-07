@@ -6,13 +6,24 @@ import styles from "./ProductForm.module.css";
 
 const NAME_MAX = 100;
 const QUANTITY_MAX = 9999;
+const EMPTY = { name: "", tag: "Gear", quantity: 1, category_id: null, available: true, photo: "" };
 
-// Controlled form: React state is the source of truth for the fields
-export default function ProductForm({ onAdd, existingNames = [] }) {
-  const [name, setName] = useState("");
-  const [tag, setTag] = useState("Gear");
-  const [quantity, setQuantity] = useState("1");
-  const [photo, setPhoto] = useState("");
+// Controlled form, used to add (list page) and to edit (detail page)
+export default function ProductForm({
+  categories = [],
+  initial = EMPTY,
+  onSubmit,
+  submitLabel = "Add product",
+  resetAfterSave = true,
+  showStatus = false,
+  existingNames = [],
+}) {
+  const [name, setName] = useState(initial.name);
+  const [tag, setTag] = useState(initial.tag);
+  const [quantity, setQuantity] = useState(String(initial.quantity ?? 0));
+  const [categoryId, setCategoryId] = useState(initial.category_id ?? null);
+  const [available, setAvailable] = useState(initial.available);
+  const [photo, setPhoto] = useState(initial.photo || "");
   const [photoProblem, setPhotoProblem] = useState(""); // message for a rejected photo
   const [errors, setErrors] = useState({}); // { name, quantity, photo, server }
   const [errorKey, setErrorKey] = useState(0);
@@ -69,13 +80,27 @@ export default function ProductForm({ onAdd, existingNames = [] }) {
     setSending(true);
     try {
       const q = Number(quantity);
-      // A product with 0 pieces starts as unavailable; the photo is optional
-      await onAdd({ name: name.trim(), tag, quantity: q, available: q > 0, ...(photo ? { photo } : {}) });
-      setName("");
-      setTag("Gear");
-      setQuantity("1");
-      setPhoto("");
-      setPhotoProblem("");
+      const values = {
+        name: name.trim(),
+        tag,
+        quantity: q,
+        category_id: categoryId,
+        // when adding: 0 pieces starts as unavailable; when editing: the checkbox, but 0 pieces is always unavailable
+        available: showStatus ? available && q > 0 : q > 0,
+      };
+      // adding: the photo is optional; editing: null removes it
+      if (photo) values.photo = photo;
+      else if (showStatus) values.photo = null;
+      await onSubmit(values);
+      if (resetAfterSave) {
+        setName(EMPTY.name);
+        setTag(EMPTY.tag);
+        setQuantity(String(EMPTY.quantity));
+        setCategoryId(EMPTY.category_id);
+        setAvailable(EMPTY.available);
+        setPhoto(EMPTY.photo);
+        setPhotoProblem("");
+      }
     } catch (err) {
       showErrors({ server: err.message });
     } finally {
@@ -126,6 +151,33 @@ export default function ProductForm({ onAdd, existingNames = [] }) {
           data-testid="form-quantity"
         />
       </label>
+      <label>
+        Category
+        {/* the values in a select are text; they go back to a number or null */}
+        <select
+          value={categoryId ?? ""}
+          onChange={(e) => setCategoryId(e.target.value === "" ? null : Number(e.target.value))}
+          data-testid="form-category_id"
+        >
+          <option value="">No category</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {showStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={available}
+            onChange={(e) => setAvailable(e.target.checked)}
+            data-testid="form-available"
+          />
+          Available
+        </label>
+      )}
       <PhotoDrop
         photo={photo}
         problem={photoProblem}
@@ -145,7 +197,7 @@ export default function ProductForm({ onAdd, existingNames = [] }) {
         </p>
       )}
       <button type="submit" className="btn-primary" disabled={sending} data-testid="form-submit">
-        {sending ? "Saving..." : "Add product"}
+        {sending ? "Saving..." : submitLabel}
       </button>
     </form>
   );

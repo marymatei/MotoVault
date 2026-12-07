@@ -218,3 +218,16 @@
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+
+
+/* Stage 10: the category label, next to the product name */
+.categoryLabel {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.75rem;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  vertical-align: middle;
+}

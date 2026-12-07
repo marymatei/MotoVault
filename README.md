@@ -43,6 +43,10 @@ and an about page, plus a 404 page. Component styles moved to CSS Modules.
 json-server is gone. The API is an Express server in `backend/`, with REST
 routes, server side validation and CORS. Data is still kept in memory and
 resets on restart.
+### Stage 10 (MariaDB and full CRUD)
+MariaDB runs in Docker. Data lives in three tables (users, categories, products),
+with foreign keys, parameterized queries and a JOIN that brings the category name
+with every product. Editing and deleting are done on the detail page.
 
 
 
@@ -66,7 +70,7 @@ resets on restart.
   npm run dev
   ```
   Then open http://localhost:5173
-- **Stage 9**: Open two separate terminals in the project folder:
+- **Stage 9** (data kept in memory, before Stage 10): you needed 2 separate terminals in the project folder:
   ### Terminal 1 (Express API, port 3001)
   ```bash
   cd backend
@@ -80,6 +84,26 @@ resets on restart.
   npm run dev
   ```
   Then open http://localhost:5173
+- **Stage 10**: Docker Desktop must be running. Open three separate terminals in the project folder:
+  ### Terminal 1 (MariaDB in Docker, port 3306)
+  ```bash
+  cp .env.example .env
+  docker compose up -d
+  ```
+  ### Terminal 2 (Express API, port 3001)
+  ```bash
+  cd backend
+  cp .env.example .env
+  npm install
+  npm run dev
+  ```
+  ### Terminal 3 (Vite Frontend, port 5173)
+  ```bash
+  cd frontend
+  npm install
+  npm run dev
+  ```
+  Then open http://localhost:5173. To go back to the starting data: `docker compose down -v`, then `docker compose up -d`.
 - **Test the API with curl** (in Git Bash, with the backend running):
   ```bash
   curl -s -w '      -> %{http_code}\n' http://localhost:3001/products
@@ -102,7 +126,7 @@ resets on restart.
 | Tool | Used for |
 | :--- | :--- |
 | Gemini | Architecture mapping, Vite & React setup, component decomposition, React state management, Light/Dark theme implementation |
-| Claude | SVG logo, vector branding generation, form, validation steps, ideas, routing, stock quantity, Express backend |
+| Claude | SVG logo, vector branding generation, form, validation steps, ideas, routing, stock quantity, Express backend, MariaDB |
 
 Details per stage: see the [`ai_log/`](ai_log/) folder.
 
@@ -117,7 +141,8 @@ Details per stage: see the [`ai_log/`](ai_log/) folder.
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Verification Table - Stage 1
 

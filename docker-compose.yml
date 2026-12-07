@@ -1,0 +1,30 @@
+# The database for development.
+# Start: docker compose up -d
+# Stop: docker compose down
+# Reset: docker compose down -v (deletes the data and runs schema.sql again)
+services:
+  db:
+    image: mariadb:11.4
+    container_name: motovault-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${DB_NAME:-motovault}
+      MARIADB_USER: ${DB_USER:-motovault}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      # the data stays here between restarts
+      - db_data:/var/lib/mysql
+      # runs only once, at the first start, while the volume is empty
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  db_data:

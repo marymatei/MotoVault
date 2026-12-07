@@ -132,6 +132,9 @@ export default function ProdusCard({ produs, onToggle, onDelete, onQuantity, onP
           <Link to={`/products/${produs.id}`} className={styles.title} data-testid="item-link">
             {produs.name}
           </Link>
+          {produs.category_name && (
+            <span className={styles.categoryLabel}>{produs.category_name}</span>
+          )}
         </div>
       </div>
 

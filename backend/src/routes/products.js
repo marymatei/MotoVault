@@ -1,69 +1,106 @@
-import { readFileSync } from "node:fs";
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, validateProduct } from "../validation.js";
 
 const router = Router();
 
-// Stage 9: the data is kept in memory and is lost on restart (Stage 10 moves it to MariaDB).
-// At every start the server loads my products from sample-products.json (the old db.json).
-const start = JSON.parse(readFileSync(new URL("../sample-products.json", import.meta.url), "utf-8"));
-let products = start.products;
-let nextId = Math.max(0, ...products.map((p) => p.id)) + 1;
+// Stage 10: fixed demo user. In Stage 11 it is replaced by the id from the token.
+const DEMO_USER_ID = 1;
 
-// Checks :id and finds the product, or answers with 400 / 404
-function findIndex(req, res) {
+// JOIN with categories, so the answer also contains the category name
+const SELECT_PRODUCT = `
+  SELECT p.id, p.name, p.available, p.tag, p.quantity, p.photo, p.category_id,
+         c.name AS category_name, p.created_at
+  FROM products p
+  LEFT JOIN categories c ON c.id = p.category_id
+`;
+
+// MariaDB returns BOOLEAN as 0 or 1
+function mapProduct(row) {
+  return { ...row, available: Boolean(row.available) };
+}
+
+async function getProduct(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_PRODUCT} WHERE p.id = ? AND p.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapProduct(rows[0]) : null;
+}
+
+// Checks :id and loads the product, or answers with 400 / 404
+async function loadProduct(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Invalid id" });
-    return -1;
+    return null;
   }
-  const index = products.findIndex((p) => p.id === id);
-  if (index === -1) {
+  const product = await getProduct(id, DEMO_USER_ID);
+  if (!product) {
     res.status(404).json({ error: "The product does not exist" });
+    return null;
   }
-  return index;
+  return product;
 }
 
-// GET /products
-router.get("/", (req, res) => {
-  res.json(products);
+// GET /products (available first, then the newest first)
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_PRODUCT} WHERE p.user_id = ? ORDER BY p.available DESC, p.created_at DESC, p.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapProduct));
 });
 
 // GET /products/:id
-router.get("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
-  res.json(products[index]);
+router.get("/:id", async (req, res) => {
+  const product = await loadProduct(req, res);
+  if (product) res.json(product);
 });
 
 // POST /products
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { errors, data } = validateProduct(req.body ?? {});
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
-  const product = { id: nextId++, ...data };
-  products.push(product);
-  res.status(201).json(product);
+  // The question marks keep the data outside the SQL text: no SQL injection
+  const [result] = await pool.query(
+    `INSERT INTO products (user_id, category_id, name, available, tag, quantity, photo)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, data.category_id, data.name, data.available, data.tag, data.quantity, data.photo ?? null]
+  );
+  res.status(201).json(await getProduct(result.insertId, DEMO_USER_ID));
 });
 
 // PATCH /products/:id (partial change)
-router.patch("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const product = await loadProduct(req, res);
+  if (!product) return;
   const { errors, data } = validateProduct(req.body ?? {}, { partial: true });
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
-  products[index] = { ...products[index], ...data };
-  res.json(products[index]);
+  const columns = Object.keys(data); // only the fields accepted by validateProduct
+  if (columns.length === 0) {
+    return res.status(400).json({ error: "Nothing to update" });
+  }
+  const set = columns.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE products SET ${set} WHERE id = ? AND user_id = ?`,
+    [...columns.map((col) => data[col]), product.id, DEMO_USER_ID]
+  );
+  res.json(await getProduct(product.id, DEMO_USER_ID));
 });
 
 // DELETE /products/:id
-router.delete("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
-  products.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const product = await loadProduct(req, res);
+  if (!product) return;
+  await pool.query("DELETE FROM products WHERE id = ? AND user_id = ?", [
+    product.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

@@ -39,5 +39,9 @@ export function deleteProduct(id) {
   return request(`/products/${id}`, { method: "DELETE" });
 }
 
+export function fetchCategories() {
+  return request("/categories");
+}
+
 // app vorbeste prin fetch cu severul
 // aici se citeste mesajul de eroare trimis de server

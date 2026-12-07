@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import productsRouter from "./routes/products.js";
+import categoriesRouter from "./routes/categories.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/products", productsRouter);
+app.use("/categories", categoriesRouter);
 
 // Unknown route
 app.use((req, res) => {
@@ -25,6 +27,10 @@ app.use((req, res) => {
 
 // Central error handling (Express 5 also sends async errors here)
 app.use((err, req, res, next) => {
+  // Invalid foreign key, for example a category_id that does not exist
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "The category does not exist" });
+  }
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({ error: status === 500 ? "Internal error" : err.message });
