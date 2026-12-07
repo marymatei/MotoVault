@@ -255,3 +255,17 @@ Details per stage: see the [`ai_log/`](ai_log/) folder.
 | S9-R5 | no CORS errors in the browser console | [app.js#L9](https://github.com/marymatei/MotoVault/blob/a44f8014ccf7bc2e0398bcc22dfdc41e24d6f2a6/backend/src/app.js#L9) | open console |
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/marymatei/MotoVault/blob/a44f8014ccf7bc2e0398bcc22dfdc41e24d6f2a6/README.md), [etapa_9.md](https://github.com/marymatei/MotoVault/blob/a44f8014ccf7bc2e0398bcc22dfdc41e24d6f2a6/ai_log/etapa_9.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [Commit Stage 9](https://github.com/marymatei/MotoVault/commit/a44f8014ccf7bc2e0398bcc22dfdc41e24d6f2a6) | commit history |
+
+## Verification Table - Stage 10
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S10-R1 | three tables with primary and foreign keys | [schema.sql#L17-L46](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/database/schema.sql#L17-L46) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/docker-compose.yml#L17-L21), [docker-compose.yml#L29-L30](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/docker-compose.yml#L29-L30) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [products.js#L10-L16](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/backend/src/routes/products.js#L10-L16) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [ProductDetailPage.jsx#L41-L56](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/frontend/src/pages/ProductDetailPage.jsx#L41-L56), [ProductDetailPage.jsx#L129-L136](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/frontend/src/pages/ProductDetailPage.jsx#L129-L136) | try each |
+| S10-R5 | no SQL built from client values | [products.js](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/backend/src/routes/products.js) | search for ${ in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/.gitignore), [backend/.env.example](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/backend/.env.example) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/README.md), [etapa_10.md](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/ai_log/etapa_10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [Commit Stage 10](https://github.com/marymatei/MotoVault/commit/5e68344ee74d14b01539be92eae6b59109248793) | commit history |
