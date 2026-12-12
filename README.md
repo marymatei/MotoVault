@@ -47,6 +47,11 @@ resets on restart.
 MariaDB runs in Docker. Data lives in three tables (users, categories, products),
 with foreign keys, parameterized queries and a JOIN that brings the category name
 with every product. Editing and deleting are done on the detail page.
+### Stage 11 (Authentication)
+Register and login with hashed passwords and JWT. Every product belongs to a
+user, and the user id always comes from the token, never from the request
+body. Demo accounts: ana@motovault.local and bogdan@motovault.local,
+password parola123.
 
 
 
@@ -97,6 +102,7 @@ with every product. Editing and deleting are done on the detail page.
   npm install
   npm run dev
   ```
+      From Stage 11, `backend/.env` also needs `JWT_SECRET` (at least 32 random characters).
   ### Terminal 3 (Vite Frontend, port 5173)
   ```bash
   cd frontend
@@ -126,7 +132,7 @@ with every product. Editing and deleting are done on the detail page.
 | Tool | Used for |
 | :--- | :--- |
 | Gemini | Architecture mapping, Vite & React setup, component decomposition, React state management, Light/Dark theme implementation |
-| Claude | SVG logo, vector branding generation, form, validation steps, ideas, routing, stock quantity, Express backend, MariaDB |
+| Claude | SVG logo, vector branding generation, form, validation steps, ideas, routing, stock quantity, Express backend, MariaDB, JWT authentication |
 
 Details per stage: see the [`ai_log/`](ai_log/) folder.
 
@@ -142,7 +148,8 @@ Details per stage: see the [`ai_log/`](ai_log/) folder.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Verification Table - Stage 1
 

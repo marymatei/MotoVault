@@ -4,13 +4,13 @@ import { parseId, validateProduct } from "../validation.js";
 
 const router = Router();
 
-// Stage 10: fixed demo user. In Stage 11 it is replaced by the id from the token.
-const DEMO_USER_ID = 1;
+// Ownership rule: every query filters by req.user.id,
+// that is by the id from the token, never by a user_id sent by the client.
 
 // JOIN with categories, so the answer also contains the category name
 const SELECT_PRODUCT = `
   SELECT p.id, p.name, p.available, p.tag, p.quantity, p.photo, p.category_id,
-         c.name AS category_name, p.created_at
+         c.nume AS category_name, p.created_at
   FROM products p
   LEFT JOIN categories c ON c.id = p.category_id
 `;
@@ -35,7 +35,7 @@ async function loadProduct(req, res) {
     res.status(400).json({ error: "Invalid id" });
     return null;
   }
-  const product = await getProduct(id, DEMO_USER_ID);
+  const product = await getProduct(id, req.user.id);
   if (!product) {
     res.status(404).json({ error: "The product does not exist" });
     return null;
@@ -47,7 +47,7 @@ async function loadProduct(req, res) {
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_PRODUCT} WHERE p.user_id = ? ORDER BY p.available DESC, p.created_at DESC, p.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapProduct));
 });
@@ -68,9 +68,9 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     `INSERT INTO products (user_id, category_id, name, available, tag, quantity, photo)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [DEMO_USER_ID, data.category_id, data.name, data.available, data.tag, data.quantity, data.photo ?? null]
+    [req.user.id, data.category_id, data.name, data.available, data.tag, data.quantity, data.photo ?? null]
   );
-  res.status(201).json(await getProduct(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getProduct(result.insertId, req.user.id));
 });
 
 // PATCH /products/:id (partial change)
@@ -88,9 +88,9 @@ router.patch("/:id", async (req, res) => {
   const set = columns.map((col) => `${col} = ?`).join(", ");
   await pool.query(
     `UPDATE products SET ${set} WHERE id = ? AND user_id = ?`,
-    [...columns.map((col) => data[col]), product.id, DEMO_USER_ID]
+    [...columns.map((col) => data[col]), product.id, req.user.id]
   );
-  res.json(await getProduct(product.id, DEMO_USER_ID));
+  res.json(await getProduct(product.id, req.user.id));
 });
 
 // DELETE /products/:id
@@ -99,7 +99,7 @@ router.delete("/:id", async (req, res) => {
   if (!product) return;
   await pool.query("DELETE FROM products WHERE id = ? AND user_id = ?", [
     product.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

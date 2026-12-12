@@ -162,7 +162,7 @@ export default function ProductForm({
           <option value="">No category</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}
+              {c.nume}
             </option>
           ))}
         </select>

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import BackgroundGears from "./BackgroundGears.jsx";
 import styles from "./Layout.module.css";
 
@@ -14,6 +15,13 @@ function navClass({ isActive }) {
 
 export default function Layout() {
   const [theme, setTheme] = useState(initialTheme);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
 
   function handleTheme() {
     const newTheme = theme === "dark" ? "light" : "dark";
@@ -37,12 +45,31 @@ export default function Layout() {
           </div>
           <div className={styles.right}>
             <nav className={styles.nav} data-testid="nav">
-              <NavLink to="/" end className={navClass}>
-                Inventory
-              </NavLink>
+              {user && (
+                <NavLink to="/" end className={navClass}>
+                  Inventory
+                </NavLink>
+              )}
               <NavLink to="/about" className={navClass}>
                 About
               </NavLink>
+              {user ? (
+                <>
+                  <span className={styles.user}>{user.nume}</span>
+                  <button className={styles.logout} onClick={handleLogout} data-testid="logout">
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/login" className={navClass}>
+                    Log in
+                  </NavLink>
+                  <NavLink to="/register" className={navClass}>
+                    Sign up
+                  </NavLink>
+                </>
+              )}
             </nav>
             <button
               className={styles.themeToggle}

@@ -145,3 +145,27 @@
 .footerLinks a:hover {
   color: var(--text);
 }
+/* Stage 11: the user name and the log out button */
+.user {
+  padding: 0 8px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.logout {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.logout:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
