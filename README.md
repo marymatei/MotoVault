@@ -102,7 +102,7 @@ password parola123.
   npm install
   npm run dev
   ```
-      From Stage 11, `backend/.env` also needs `JWT_SECRET` (at least 32 random characters).
+  From Stage 11, `backend/.env` also needs `JWT_SECRET` (at least 32 random characters).
   ### Terminal 3 (Vite Frontend, port 5173)
   ```bash
   cd frontend
@@ -276,3 +276,17 @@ Details per stage: see the [`ai_log/`](ai_log/) folder.
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/docker-compose.yml) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/README.md), [etapa_10.md](https://github.com/marymatei/MotoVault/blob/5e68344ee74d14b01539be92eae6b59109248793/ai_log/etapa_10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [Commit Stage 10](https://github.com/marymatei/MotoVault/commit/5e68344ee74d14b01539be92eae6b59109248793) | commit history |
+
+## Verification Table - Stage 11
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [auth.js#L26-L54](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/backend/src/routes/auth.js#L26-L54) | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [auth.js#L56-L74](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/backend/src/routes/auth.js#L56-L74) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js#L24-L25](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/backend/src/app.js#L24-L25), [middleware/auth.js](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/backend/src/middleware/auth.js) | curl without header |
+| S11-R4 | two users see different lists | [products.js#L7-L8](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/backend/src/routes/products.js#L7-L8) (req.user.id) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [products.js#L31-L44](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/backend/src/routes/products.js#L31-L44) (loadProduct) | curl with Ana's token on Bogdan's id |
+| S11-R6 | user_id comes only from req.user.id | [products.js](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/backend/src/routes/products.js) | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L16-L25](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/frontend/src/auth/AuthContext.jsx#L16-L25) | refresh, then Log out |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/README.md), [etapa_11.md](https://github.com/marymatei/MotoVault/blob/72681dd74a4a63c58c8f653f35cb379da14f3c30/ai_log/etapa_11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [Commit Stage 11](https://github.com/marymatei/MotoVault/commit/72681dd74a4a63c58c8f653f35cb379da14f3c30) | commit history |
