@@ -1,5 +1,4 @@
-# The database for development.
-# Start: docker compose up -d
+# Start everything: docker compose up --build
 # Stop: docker compose down
 # Reset: docker compose down -v (deletes the data and runs schema.sql again)
 services:
@@ -12,8 +11,6 @@ services:
       MARIADB_DATABASE: ${DB_NAME:-motovault}
       MARIADB_USER: ${DB_USER:-motovault}
       MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
-    ports:
-      - "${DB_PORT:-3306}:3306"
     volumes:
       # the data stays here between restarts
       - db_data:/var/lib/mysql
@@ -25,6 +22,39 @@ services:
       timeout: 5s
       retries: 20
       start_period: 20s
+
+  backend:
+    build: ./backend
+    container_name: motovault-backend
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-8080}
+      DB_HOST: db # the service name is the address inside the compose network
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-motovault}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-motovault}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # the browser makes the requests, so this is the address seen from the computer
+        VITE_API_URL: http://localhost:${BACKEND_PORT:-3001}
+    container_name: motovault-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
 
 volumes:
   db_data:

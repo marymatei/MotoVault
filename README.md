@@ -52,7 +52,14 @@ Register and login with hashed passwords and JWT. Every product belongs to a
 user, and the user id always comes from the token, never from the request
 body. Demo accounts: ana@motovault.local and bogdan@motovault.local,
 password parola123.
-
+### Stage 12 (Docker Compose)
+The whole app runs with one command: nginx serves the built frontend,
+Node runs the API, MariaDB keeps the data.
+```bash
+cp .env.example .env
+docker compose up --build
+```
+App: http://localhost:8080 · API: http://localhost:3001
 
 
 ## How to run
@@ -149,7 +156,8 @@ Details per stage: see the [`ai_log/`](ai_log/) folder.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: final presentation
 
 ## Verification Table - Stage 1
 
