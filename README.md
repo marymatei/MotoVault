@@ -139,7 +139,7 @@ App: http://localhost:8080 · API: http://localhost:3001
 | Tool | Used for |
 | :--- | :--- |
 | Gemini | Architecture mapping, Vite & React setup, component decomposition, React state management, Light/Dark theme implementation |
-| Claude | SVG logo, vector branding generation, form, validation steps, ideas, routing, stock quantity, Express backend, MariaDB, JWT authentication, Docker Compose |
+| Claude | SVG logo, vector branding generation, form, validation steps, ideas, routing, stock quantity, Express backend, MariaDB, JWT authentication, Docker Compose, , UI redesign (Inventory, About, Grand Prix page, theme switch) |
 
 Details per stage: see the [`ai_log/`](ai_log/) folder.
 
