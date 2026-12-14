@@ -359,60 +359,79 @@
 
 /* Under the game: what to avoid and what to collect */
 .legend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem 4rem;
+  margin-top: 2.75rem;
+}
+
+.legendHead {
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 1rem 2rem;
-  margin-top: 1rem;
-  padding: 0.9rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background-color: var(--card-bg);
-}
-
-.legendGroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.25rem;
-}
-
-.legendLabel {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-
-.thing {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  color: var(--text);
-}
-
-.thingIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 3px;
-  background-color: #2b2422;
-}
-
-.points {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.8rem;
-  color: var(--accent-text);
+  gap: 1rem;
+  padding-bottom: 0.9rem;
 }
 
 .legendNote {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.ring {
+  stroke: var(--border);
+}
+
+.edge {
+  stroke: var(--muted);
+}
+
+.rowName {
+  flex: 1;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 1.375rem;
+  color: var(--text);
+}
+
+.rowPoints {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 1.375rem;
+  color: var(--accent-text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.rowLife {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.lifeDot {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+
+@media (max-width: 900px) {
+  .legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 700px) {

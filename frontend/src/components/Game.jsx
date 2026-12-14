@@ -32,71 +32,78 @@ function IconButton({ label, icon, onClick }) {
 const THINGS = {
   oil: (
     <>
-      <ellipse cx="12" cy="14" rx="10" ry="4" fill="#0b0807" />
-      <ellipse cx="9" cy="13" rx="4" ry="1.2" fill="none" stroke="rgba(160,140,220,.6)" strokeWidth="1" />
+      <ellipse cx="12" cy="13" rx="7.5" ry="2.8" fill="#0b0807" className={styles.edge} strokeWidth=".5" />
+      <path d="M7.5 12.4 q2.5 -1.2 5 -.4" fill="none" stroke="rgba(160,140,220,.75)" strokeWidth=".8" strokeLinecap="round" />
     </>
   ),
   cone: (
     <>
-      <rect x="5" y="18" width="14" height="2.5" fill="#2b2422" />
-      <path d="M7.5 18 L11 4 h2 L16.5 18 z" fill="#E2762E" />
-      <path d="M9 12.5 L10 9 h4 L15 12.5 z" fill="#F6ECDC" />
+      <rect x="7" y="16.5" width="10" height="1.8" fill="#2b2422" />
+      <path d="M8.8 16.5 L11.3 6 h1.4 L15.2 16.5 z" fill="#E2762E" />
+      <path d="M10 12.3 L10.8 9.4 h2.4 L14 12.3 z" fill="#F6ECDC" />
     </>
   ),
   hole: (
     <>
-      <ellipse cx="12" cy="14" rx="10" ry="4.5" fill="#4a403c" />
-      <ellipse cx="12" cy="14.5" rx="7.5" ry="3" fill="#0b0807" />
+      <ellipse cx="12" cy="12.8" rx="7.5" ry="3.2" fill="#4a403c" />
+      <ellipse cx="12" cy="13.1" rx="5.6" ry="2.1" fill="#0b0807" />
     </>
   ),
   fuel: (
     <>
-      <rect x="7" y="6" width="10" height="14" rx="2" fill="#B23226" />
-      <rect x="7" y="3.5" width="4.5" height="3" fill="#B23226" />
-      <path d="M9.5 10 l5 6 M14.5 10 l-5 6" stroke="#F6ECDC" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="8" y="7.5" width="8" height="10.5" rx="1.3" fill="#B23226" />
+      <rect x="8" y="5.6" width="3.4" height="2.3" fill="#B23226" />
+      <path d="M10 10.4 l4 4.6 M14 10.4 l-4 4.6" stroke="#F6ECDC" strokeWidth="1.2" strokeLinecap="round" />
     </>
   ),
   helmet: (
     <>
-      <circle cx="12" cy="12" r="8" fill="#EDE3D1" />
-      <rect x="6" y="10.5" width="12" height="5" rx="2" fill="#1c1513" />
-      <rect x="11.2" y="4" width="1.6" height="6" fill="#9E2A20" />
+      <circle cx="12" cy="12" r="6.2" fill="#EDE3D1" className={styles.edge} strokeWidth=".4" />
+      <rect x="7.6" y="11" width="8.8" height="3.6" rx="1.5" fill="#1c1513" />
+      <rect x="11.4" y="5.9" width="1.2" height="4.4" fill="#9E2A20" />
     </>
   ),
   star: (
     <path
-      d="M12 3 l2.6 5.6 6 .6 -4.5 4 1.3 6 -5.4 -3.1 -5.4 3.1 1.3 -6 -4.5 -4 6 -.6 z"
+      d="M12 5.2 l1.9 4.1 4.5 .5 -3.4 3 1 4.5 -4 -2.3 -4 2.3 1 -4.5 -3.4 -3 4.5 -.5 z"
       fill="#F6ECDC"
       stroke="#9E2A20"
-      strokeWidth="1.3"
+      strokeWidth="1"
       strokeLinejoin="round"
     />
   ),
 };
 
 const AVOID = [
-  { kind: "oil", name: "Oil" },
-  { kind: "cone", name: "Cone" },
+  { kind: "oil", name: "Oil slick" },
+  { kind: "cone", name: "Traffic cone" },
   { kind: "hole", name: "Pothole" },
 ];
 
 const COLLECT = [
-  { kind: "fuel", name: "Fuel", pts: 25 },
   { kind: "helmet", name: "Helmet", pts: 15 },
+  { kind: "fuel", name: "Fuel can", pts: 25 },
   { kind: "star", name: "Star", pts: 30 },
 ];
 
+// One row of the list: drawing, name, and what it does (-1 life or the points)
 function Thing({ kind, name, pts }) {
   return (
-    <span className={styles.thing}>
-      <span className={styles.thingIcon}>
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-          {THINGS[kind]}
-        </svg>
-      </span>
-      {name}
-      {pts && <span className={styles.points}>+{pts}</span>}
-    </span>
+    <div className={styles.row}>
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="none" className={styles.ring} strokeWidth=".8" />
+        {THINGS[kind]}
+      </svg>
+      <span className={styles.rowName}>{name}</span>
+      {pts ? (
+        <span className={styles.rowPoints}>+{pts}</span>
+      ) : (
+        <span className={styles.rowLife}>
+          −1
+          <span className={styles.lifeDot} />
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -266,15 +273,26 @@ export default function Game() {
 
       {/* What is on the road. Outside the frame, so it is not shown in full screen */}
       <div className={styles.legend}>
-        <div className={styles.legendGroup}>
-          <span className={styles.legendLabel}>Avoid</span>
+        <div>
+          <div className={styles.legendHead}>
+            <span className={styles.tagline}>
+              <span className={styles.rule} aria-hidden="true" />
+              AVOID
+            </span>
+            <span className={styles.legendNote}>Every hit costs a life</span>
+          </div>
           {AVOID.map((t) => (
             <Thing key={t.kind} {...t} />
           ))}
-          <span className={styles.legendNote}>−1 life</span>
         </div>
-        <div className={styles.legendGroup}>
-          <span className={styles.legendLabel}>Collect</span>
+        <div>
+          <div className={styles.legendHead}>
+            <span className={styles.tagline}>
+              <span className={styles.rule} aria-hidden="true" />
+              COLLECT
+            </span>
+            <span className={styles.legendNote}>Points for your score</span>
+          </div>
           {COLLECT.map((t) => (
             <Thing key={t.kind} {...t} />
           ))}
