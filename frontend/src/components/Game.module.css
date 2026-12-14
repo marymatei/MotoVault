@@ -77,6 +77,10 @@
   display: flex;
   flex-wrap: wrap;
   row-gap: 1rem;
+  padding: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background-color: var(--card-bg);
 }
 
 .stat {
@@ -86,8 +90,8 @@
   border-left: 1px solid var(--border);
 }
 
-.stat:last-child {
-  padding-right: 0;
+.stat:first-child {
+  border-left: none;
 }
 
 .statName {
