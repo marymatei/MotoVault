@@ -1,97 +1,368 @@
-.section {
-  margin-top: 3rem;
+.page {
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
 }
 
-.container {
-  padding: 2rem;
-}
-
-.header {
+/* Title on the left, numbers on the right */
+.head {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 2rem;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.75rem;
+  margin-bottom: 1.75rem;
 }
 
-.scoreboard {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.scoreBox {
-  background-color: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.6rem 1rem;
+.intro {
   display: flex;
   flex-direction: column;
+  gap: 0.75rem;
+  max-width: 520px;
+}
+
+.tagline {
+  display: inline-flex;
   align-items: center;
-  min-width: 85px;
+  gap: 14px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: var(--accent-text);
 }
 
-.scoreLabel {
-  font-size: 0.7rem;
-  font-weight: 700;
+.rule {
+  width: 36px;
+  height: 1px;
+  background-color: var(--rule);
+}
+
+.title {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.75rem, 5.5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.text {
   color: var(--muted);
-  letter-spacing: 0.05em;
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
-.scoreValue {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-
-.green { color: var(--accent); }
-.yellow { color: var(--muted); }
-.red { color: #ef4444; }
-.white { color: var(--text); }
-
-.canvasWrapper {
-  position: relative;
-  width: 100%;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: var(--bg);
+/* A key drawn like a keyboard key */
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
   border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--card-bg);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+/* Speed, distance, score, best, lives */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 1rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  padding: 0 1.5rem;
+  border-left: 1px solid var(--border);
+}
+
+.stat:last-child {
+  padding-right: 0;
+}
+
+.statName {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.statNum {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 2.4rem;
+  line-height: 1.15;
+  color: var(--text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.unit {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.red {
+  color: var(--accent-text);
+}
+
+.lives {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 2.75rem;
+}
+
+.life {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+
+.lifeOn {
+  background-color: var(--accent);
+}
+
+/* The game itself */
+.frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #0d0908;
 }
 
 .canvas {
   display: block;
   width: 100%;
-  height: 420px;
+  height: auto;
+  aspect-ratio: 800 / 420;
+  touch-action: manipulation;
 }
 
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
+/* Full screen: the game fills the whole screen */
+.frame:fullscreen {
+  border: none;
+  border-radius: 0;
+}
+
+.frame:fullscreen .canvas {
   width: 100%;
   height: 100%;
-  background-color: rgba(20, 9, 10, 0.88);
+  aspect-ratio: auto;
+}
+
+.controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+
+.iconButton {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(237, 227, 209, 0.28);
+  border-radius: 3px;
+  background: rgba(13, 9, 8, 0.62);
+  color: #ede3d1;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.iconButton:hover {
+  border-color: rgba(237, 227, 209, 0.7);
+  background: rgba(13, 9, 8, 0.85);
+}
+
+.fsStats {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  padding: 8px 0;
+  background: rgba(13, 9, 8, 0.62);
+  border: 1px solid rgba(237, 227, 209, 0.2);
+  border-left: none;
+  border-radius: 0 3px 3px 0;
+}
+
+.fsStat {
+  display: flex;
+  flex-direction: column;
+  padding: 0 18px;
+  border-left: 1px solid rgba(237, 227, 209, 0.25);
+}
+
+.fsName {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c9bba6;
+}
+
+.fsNum {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  color: #ede3d1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.fsRed {
+  color: #e0574a;
+}
+
+.fsStats .lives {
+  height: 1.85rem;
+  gap: 6px;
+}
+
+.fsStats .life {
+  width: 12px;
+  height: 12px;
+  border-color: #9e2a20;
+}
+
+.fsStats .lifeOn {
+  background-color: #9e2a20;
+}
+
+/* Screens over the game: start, pause, crash */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1rem;
   text-align: center;
-  padding: 2rem;
-  backdrop-filter: blur(4px);
+  background: rgba(13, 9, 8, 0.72);
+  color: #ede3d1;
 }
 
-.overlay h3 {
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: #ffffff;
+.light {
+  background: rgba(13, 9, 8, 0.62);
 }
 
-.overlay .danger {
-  color: #ef4444;
+.dark {
+  background: rgba(13, 9, 8, 0.78);
 }
 
-.overlay p {
-  color: var(--muted);
-  font-size: 1.05rem;
+.overlayTag {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: #e0574a;
+}
+
+.overlayTitle {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-weight: 500;
+  font-size: 2.75rem;
+  line-height: 1.05;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.crashed {
+  font-size: 3.25rem;
+  color: #e0574a;
+}
+
+.overlayText {
+  font-size: 0.95rem;
+  color: #c9bba6;
+}
+
+.overlayText strong {
+  color: #ede3d1;
+}
+
+.overlay .key {
+  background: #1c1513;
+  border-color: #3a2e29;
+  color: #ede3d1;
+}
+
+.newBest {
+  padding: 6px 12px;
+  border: 1px solid #9e2a20;
+  border-radius: 3px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: #e0574a;
+}
+
+.bigButton {
+  margin-top: 0.4rem;
+  height: 50px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 3px;
+  background: #9e2a20;
+  color: #f6ecdc;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.bigButton:hover {
+  background: #b23226;
+}
+
+/* 3 - 2 - 1 */
+.countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-style: italic;
+  font-size: 8.75rem;
+  line-height: 1;
+  color: #f6ecdc;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 700px) {
+  .stat {
+    padding: 0 0.9rem;
+  }
+
+  .statNum {
+    font-size: 1.8rem;
+  }
+
+  .overlayTitle {
+    font-size: 2rem;
+  }
 }

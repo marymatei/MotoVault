@@ -4,6 +4,7 @@ import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import ProductsPage from "./pages/ProductsPage.jsx";
 import ProductDetailPage from "./pages/ProductDetailPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
+import GamePage from "./pages/GamePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -15,6 +16,7 @@ export default function App() {
       <Route element={<Layout />}>
         {/* Public */}
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/game" element={<GamePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 

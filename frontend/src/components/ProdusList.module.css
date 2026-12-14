@@ -1,6 +1,6 @@
+/* The rows touch: each one has its own thin line under it */
 .list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
 }

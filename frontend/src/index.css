@@ -7,54 +7,66 @@
 }
 
 :root {
-  --bg: #F3E8D6;
-  --card-bg: #E8D2B5;
-  --text: #2A0504;
-  --muted: #6B6D63;
-  --border: #A5A79B;
-  --accent: #590907;
-  --accent-hover: #780d0a;
-  --btn-text: #E8D2B5;
+  --bg: #F4EDE1;
+  --card-bg: #FBF7F0;
+  --text: #1E1714;
+  --muted: #6B5E52;
+  --border: #D9CCB8;
+  --accent: #6E1A1F;
+  --accent-hover: #86232A;
+  --accent-text: #7A1F24;
+  --rule: #9A2A2F;
+  --plate: #EFE6D6;
+  --btn-text: #F6ECDC;
   --error-bg: #fde8e8;
   --error-border: #ef4444;
 }
 
 :root[data-theme="light"] {
-  --bg: #F3E8D6;
-  --card-bg: #E8D2B5;
-  --text: #2A0504;
-  --muted: #6B6D63;
-  --border: #A5A79B;
-  --accent: #590907;
-  --accent-hover: #780d0a;
-  --btn-text: #E8D2B5;
+  --bg: #F4EDE1;
+  --card-bg: #FBF7F0;
+  --text: #1E1714;
+  --muted: #6B5E52;
+  --border: #D9CCB8;
+  --accent: #6E1A1F;
+  --accent-hover: #86232A;
+  --accent-text: #7A1F24;
+  --rule: #9A2A2F;
+  --plate: #EFE6D6;
+  --btn-text: #F6ECDC;
   --error-bg: #fde8e8;
   --error-border: #ef4444;
 }
 
 :root[data-theme="dark"] {
-  --bg: #14090A;
-  --card-bg: #1F1212;
-  --text: #E8D2B5;
-  --muted: #A5A79B;
-  --border: #3A2A28;
-  --accent: #C0392B;
-  --accent-hover: #d64541;
-  --btn-text: #FFFFFF;
+  --bg: #15100E;
+  --card-bg: #1C1513;
+  --text: #EDE3D1;
+  --muted: #A89A86;
+  --border: #3A2E29;
+  --accent: #9E2A20;
+  --accent-hover: #B23226;
+  --accent-text: #E0574A;
+  --rule: #8E2A22;
+  --plate: #E9DFCC;
+  --btn-text: #F6ECDC;
   --error-bg: #2a1515;
   --error-border: #7f1d1d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #14090A;
-    --card-bg: #1F1212;
-    --text: #E8D2B5;
-    --muted: #A5A79B;
-    --border: #3A2A28;
-    --accent: #C0392B;
-    --accent-hover: #d64541;
-    --btn-text: #FFFFFF;
+    --bg: #15100E;
+    --card-bg: #1C1513;
+    --text: #EDE3D1;
+    --muted: #A89A86;
+    --border: #3A2E29;
+    --accent: #9E2A20;
+    --accent-hover: #B23226;
+    --accent-text: #E0574A;
+    --rule: #8E2A22;
+    --plate: #E9DFCC;
+    --btn-text: #F6ECDC;
     --error-bg: #2a1515;
     --error-border: #7f1d1d;
   }
@@ -63,17 +75,22 @@
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   scroll-behavior: smooth;
   transition: background-color 0.25s, color 0.25s;
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Numbers that line up (quantities, counters) */
+.num {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--rule);
   outline-offset: 2px;
 }
 
@@ -83,21 +100,24 @@ a {
   z-index: 2;
   background-color: var(--card-bg);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 2rem;
 }
 
 /* Shared headings */
 .tagline {
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  color: var(--accent-text);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
 }
 
 .section-title {
-  font-size: 2.2rem;
-  font-weight: 800;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 2.4rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--text);
   margin-bottom: 0.5rem;
 }
@@ -112,11 +132,11 @@ a {
 .btn-primary {
   background-color: var(--accent);
   color: var(--btn-text);
-  padding: 0.75rem 1.4rem;
+  padding: 0.95rem 1.6rem;
   border: none;
-  border-radius: 10px;
+  border-radius: 3px;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   font-size: 0.95rem;
   display: inline-block;
@@ -126,7 +146,6 @@ a {
 
 .btn-primary:hover {
   background-color: var(--accent-hover);
-  transform: translateY(-1px);
 }
 
 .btn-primary:disabled {
@@ -135,10 +154,11 @@ a {
 }
 
 .btn-secondary {
+  background-color: var(--bg);
   border: 1px solid var(--border);
   color: var(--text);
-  padding: 0.75rem 1.4rem;
-  border-radius: 10px;
+  padding: 0.95rem 1.6rem;
+  border-radius: 3px;
   font-weight: 600;
   text-decoration: none;
   font-size: 0.95rem;
@@ -154,7 +174,7 @@ a {
   border: 1px solid #ef4444;
   background: transparent;
   color: #ef4444;
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 6px 12px;
   font: inherit;
   font-size: 0.85rem;

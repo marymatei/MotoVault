@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ProdusList from "../components/ProdusList.jsx";
 import ProductForm from "../components/ProductForm.jsx";
-import Game from "../components/Game.jsx";
 import PhotoModal from "../components/PhotoModal.jsx";
 import { readPhoto } from "../photo.js";
 import {
@@ -127,7 +126,11 @@ export default function ProductsPage() {
   return (
     <>
       <section className={styles.hero}>
-        <span className="tagline">MOTORCYCLE INVENTORY MANAGEMENT</span>
+        <span className={`tagline ${styles.heroTagline}`}>
+          <span className={styles.rule} aria-hidden="true" />
+          MOTORCYCLE INVENTORY MANAGEMENT
+          <span className={styles.rule} aria-hidden="true" />
+        </span>
         <h1 className={styles.heroTitle}>
           All your motorcycle stock, in one single <span className={styles.highlight}>vault</span>.
         </h1>
@@ -141,7 +144,7 @@ export default function ProductsPage() {
       </section>
 
       <div className={styles.grid} id="inventory">
-        <section className="panel">
+        <section className={`panel ${styles.formPanel}`}>
           <h2 className={styles.panelTitle}>Add product</h2>
           <p className={styles.panelSubtitle}>New item in stock</p>
           <ProductForm
@@ -151,32 +154,42 @@ export default function ProductsPage() {
           />
         </section>
 
-        <section className="panel">
-          <h2 className={styles.panelTitle}>Inventory</h2>
-          <p className={styles.panelSubtitle}>MotoVault Stock</p>
-
-          <input
-            className={styles.search}
-            type="text"
-            placeholder="Search products..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-
-          <div className={styles.stats}>
-            <div className={styles.statBox}>
-              <span className={styles.statName}>Total</span>
-              <span className={styles.statNum}>{total}</span>
+        <section className={styles.ledger}>
+          <div className={styles.ledgerHead}>
+            <div>
+              <h2 className={styles.ledgerTitle}>Inventory</h2>
+              <p className={styles.panelSubtitle}>MotoVault Stock</p>
             </div>
-            <div className={styles.statBox}>
-              <span className={styles.statName}>Available</span>
-              <span className={`${styles.statNum} ${styles.accent}`}>{available}</span>
-            </div>
-            <div className={styles.statBox}>
-              <span className={styles.statName}>Unavailable</span>
-              <span className={styles.statNum}>{unavailable}</span>
+            <div className={styles.stats}>
+              <div className={styles.statBox}>
+                <span className={styles.statName}>Total</span>
+                <span className={`${styles.statNum} num`}>{total}</span>
+              </div>
+              <div className={styles.statBox}>
+                <span className={styles.statName}>Available</span>
+                <span className={`${styles.statNum} ${styles.accent} num`}>{available}</span>
+              </div>
+              <div className={styles.statBox}>
+                <span className={styles.statName}>Unavailable</span>
+                <span className={`${styles.statNum} num`}>{unavailable}</span>
+              </div>
             </div>
           </div>
+
+          <label className={styles.searchRow}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M16.5 16.5 21 21" />
+            </svg>
+            <input
+              className={styles.search}
+              type="text"
+              placeholder="Search products..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search products"
+            />
+          </label>
 
           {loading && (
             <p className="info" data-testid="loading">
@@ -205,8 +218,6 @@ export default function ProductsPage() {
           )}
         </section>
       </div>
-
-      <Game />
 
       {viewingProduct && (
         <PhotoModal

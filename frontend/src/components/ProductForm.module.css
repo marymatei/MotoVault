@@ -1,22 +1,54 @@
+/* Small labels in capitals, fields with only a line under them */
 .form > label {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.7rem;
   font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 1rem;
+  margin-bottom: 1.4rem;
 }
 
 .form > label input,
 .form > label select {
   display: block;
   width: 100%;
-  margin-top: 0.4rem;
-  background-color: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
+  height: 42px;
+  margin-top: 0.3rem;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0;
   color: var(--text);
   font: inherit;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.form > label select option {
+  background-color: var(--card-bg);
+  color: var(--text);
+}
+
+.form > label input::placeholder {
+  color: var(--muted);
+}
+
+.form > label input:focus-visible,
+.form > label select:focus-visible {
+  outline: none;
+  border-bottom-color: var(--rule);
+}
+
+.form > label input[type="number"] {
+  font-family: "IBM Plex Mono", monospace;
+}
+
+/* The submit button takes the whole width */
+.form > button[type="submit"] {
+  width: 100%;
 }
 
 .form > label input[aria-invalid="true"] {
@@ -47,6 +79,9 @@
 /* Stage 10: the "Available" checkbox row, on one line */
 .form > label.checkbox {
   display: flex;
+  font-size: 0.9rem;
+  letter-spacing: normal;
+  text-transform: none;
   flex-direction: row;
   align-items: center;
   gap: 8px;

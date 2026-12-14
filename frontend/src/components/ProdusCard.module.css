@@ -1,25 +1,24 @@
+/* One product = one row of the list, with a thin line under it */
 .card {
-  background-color: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 1rem 1.25rem;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
+  gap: 1.25rem;
   flex-wrap: wrap;
-  transition: all 0.2s ease-in-out;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--border);
+  transition: border-color 0.3s;
 }
 
 .card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 15px rgba(192, 57, 43, 0.15);
+  border-bottom-color: var(--rule);
 }
 
 .main {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 1;
+  gap: 1.25rem;
+  flex: 1 1 320px;
   min-width: 0;
 }
 
@@ -31,104 +30,96 @@
   flex: none;
 }
 
-.iconBox {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  background-color: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-}
-
-/* Icon with the tag written under it */
-.iconCol {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3rem;
-  flex: none;
-  min-width: 5.5rem;
-}
-
-.iconCol .category {
-  text-align: center;
-  white-space: nowrap;
-}
-
 .info {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* The small line above the name: icon, tag / category */
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tagIcon {
+  display: inline-flex;
+  color: var(--accent-text);
+}
+
+.category {
+  white-space: nowrap;
+}
+
+.slash {
+  color: var(--border);
+}
+
+.categoryLabel {
+  white-space: nowrap;
 }
 
 .title {
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
   color: var(--text);
   text-decoration: none;
 }
 
 .title:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
-/* Unavailable product: the name is struck through and dimmed */
+/* Unavailable product: the name is struck through and dimmed, the photo too */
 .unavailable .title {
   text-decoration: line-through;
+  text-decoration-thickness: 1px;
   color: var(--muted);
 }
 
-.category {
-  font-size: 0.85rem;
-  color: var(--muted);
+.unavailable .photoImg {
+  opacity: 0.55;
 }
 
-.pill {
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.4rem 0.85rem;
-  border-radius: 20px;
-  background-color: transparent;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  white-space: nowrap;
-  min-width: 6.6rem;
-  text-align: center;
-}
-
-.available {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: var(--btn-text);
-}
-
-/* Product photo: twice the size of the icon box */
+/* Product photo on a light plate, like a museum label */
 .photo {
   position: relative;
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
   flex: none;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: none;
+  border-radius: 3px;
   overflow: hidden;
-  background-color: var(--card-bg);
+  background-color: var(--plate);
   cursor: pointer;
-}
-
-.photo:hover {
-  border-color: var(--accent);
 }
 
 .photoImg {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 8%;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.card:hover .photoImg {
+  transform: scale(1.03);
 }
 
 .photoEmpty {
@@ -136,10 +127,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-style: dashed;
+  border: 1px dashed var(--border);
+  background-color: transparent;
   color: var(--muted);
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -150,11 +142,12 @@
 }
 
 .photoEmpty:hover {
-  color: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--rule);
 }
 
 .photoEmpty:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--rule);
   outline-offset: 2px;
 }
 
@@ -165,45 +158,36 @@
   opacity: 0;
 }
 
-/* On phones the status and the Delete button go under the name */
-@media (max-width: 520px) {
-  .main {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-  }
-
-  /* On phones the name gets its own row, under the photo and the icon */
-  .info {
-    flex-basis: 100%;
-  }
+/* Right side: quantity, status, delete */
+.tail {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex: none;
 }
 
 /* Quantity: - number + */
 .qty {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
 }
 
 .qtyBtn {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
+  border-radius: 3px;
+  background: var(--bg);
   color: var(--text);
   font: inherit;
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: 1rem;
   line-height: 1;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color 0.2s;
 }
 
 .qtyBtn:hover:not(:disabled) {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--btn-text);
+  border-color: var(--muted);
 }
 
 .qtyBtn:disabled {
@@ -212,22 +196,78 @@
 }
 
 .qtyValue {
-  min-width: 2.2rem;
+  width: 2.75rem;
   text-align: center;
-  font-weight: 800;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1.05rem;
+  font-weight: 500;
   color: var(--text);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-
-/* Stage 10: the category label, next to the product name */
-.categoryLabel {
-  display: inline-block;
-  margin-left: 8px;
-  font-size: 0.75rem;
-  padding: 1px 8px;
+/* Status: a dot and a word */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 8.5rem;
+  height: 36px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 3px;
+  background-color: var(--bg);
   color: var(--muted);
-  vertical-align: middle;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.available {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--btn-text);
+}
+
+.available .dot {
+  background-color: currentColor;
+}
+
+/* Delete: quiet until the mouse is over it */
+.delete {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.delete:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* On phones the quantity, the status and Delete go under the name */
+@media (max-width: 520px) {
+  .photo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .tail {
+    width: 100%;
+    justify-content: space-between;
+  }
 }

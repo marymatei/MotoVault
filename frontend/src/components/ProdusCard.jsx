@@ -7,8 +7,8 @@ import styles from "./ProdusCard.module.css";
 function TagIcon({ tag }) {
   const common = {
     viewBox: "0 0 24 24",
-    width: 20,
-    height: 20,
+    width: 14,
+    height: 14,
     fill: "none",
     stroke: "currentColor",
     strokeWidth: 2,
@@ -122,55 +122,63 @@ export default function ProdusCard({ produs, onToggle, onDelete, onQuantity, onP
             />
           </label>
         )}
-        <div className={styles.iconCol}>
-          <div className={styles.iconBox}>
-            <TagIcon tag={produs.tag} />
-          </div>
-          <p className={styles.category}>{TAG_LABELS[produs.tag] ?? produs.tag}</p>
-        </div>
         <div className={styles.info}>
+          {/* small line above the name: tag / category */}
+          <p className={styles.meta}>
+            <span className={styles.tagIcon}>
+              <TagIcon tag={produs.tag} />
+            </span>
+            <span className={styles.category}>{TAG_LABELS[produs.tag] ?? produs.tag}</span>
+            {produs.category_name && (
+              <>
+                <span className={styles.slash} aria-hidden="true">/</span>
+                <span className={styles.categoryLabel}>{produs.category_name}</span>
+              </>
+            )}
+          </p>
           <Link to={`/products/${produs.id}`} className={styles.title} data-testid="item-link">
             {produs.name}
           </Link>
-          {produs.category_name && (
-            <span className={styles.categoryLabel}>{produs.category_name}</span>
-          )}
         </div>
       </div>
 
-      <div className={styles.qty}>
+      <div className={styles.tail}>
+        <div className={styles.qty}>
+          <button
+            type="button"
+            className={styles.qtyBtn}
+            onClick={() => onQuantity(produs.id, -1)}
+            disabled={quantity === 0}
+            aria-label={`Decrease quantity of ${produs.name}`}
+          >
+            −
+          </button>
+          <span className={styles.qtyValue} title="Pieces in stock">{quantity}</span>
+          <button
+            type="button"
+            className={styles.qtyBtn}
+            onClick={() => onQuantity(produs.id, 1)}
+            aria-label={`Increase quantity of ${produs.name}`}
+          >
+            +
+          </button>
+        </div>
+
+        <span className={produs.available ? `${styles.pill} ${styles.available}` : styles.pill}>
+          <span className={styles.dot} aria-hidden="true" />
+          {produs.available ? "Available" : "Unavailable"}
+        </span>
+
         <button
           type="button"
-          className={styles.qtyBtn}
-          onClick={() => onQuantity(produs.id, -1)}
-          disabled={quantity === 0}
-          aria-label={`Decrease quantity of ${produs.name}`}
+          className={styles.delete}
+          onClick={() => onDelete(produs.id)}
+          aria-label={`Delete ${produs.name}`}
+          data-testid="item-delete"
         >
-          −
-        </button>
-        <span className={styles.qtyValue} title="Pieces in stock">{quantity}</span>
-        <button
-          type="button"
-          className={styles.qtyBtn}
-          onClick={() => onQuantity(produs.id, 1)}
-          aria-label={`Increase quantity of ${produs.name}`}
-        >
-          +
+          Delete
         </button>
       </div>
-
-      <span className={produs.available ? `${styles.pill} ${styles.available}` : styles.pill}>
-        {produs.available ? "Available" : "Unavailable"}
-      </span>
-
-      <button
-        className="btn-danger"
-        onClick={() => onDelete(produs.id)}
-        aria-label={`Delete ${produs.name}`}
-        data-testid="item-delete"
-      >
-        Delete
-      </button>
     </li>
   );
 }

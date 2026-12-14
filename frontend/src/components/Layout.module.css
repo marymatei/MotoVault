@@ -14,8 +14,19 @@
   z-index: 100;
 }
 
+/* Canvas with the gears, under the logo and the buttons of the header */
+.headerGears {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .inner {
-  max-width: 1200px;
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 1.1rem 1.5rem;
   display: flex;
@@ -41,8 +52,10 @@
 }
 
 .logoText {
-  font-size: 1.4rem;
-  font-weight: 800;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text);
 }
 
@@ -59,46 +72,180 @@
   gap: 0.5rem;
 }
 
+/* A page that is not selected: bold, like the user name used to be */
 .link {
-  color: var(--muted);
+  color: var(--text);
   text-decoration: none;
   font-size: 0.95rem;
-  font-weight: 500;
-  padding: 6px 12px;
-  border-radius: 8px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 3px;
   transition: color 0.2s, background-color 0.2s;
 }
 
 .link:hover {
-  color: var(--text);
+  color: var(--accent-text);
 }
 
+/* The selected page: filled, with a thin ring around it */
 .active {
   color: var(--btn-text);
   background-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 3px var(--bg), 0 0 0 4px var(--accent);
 }
 
 .active:hover {
   color: var(--btn-text);
 }
 
-.themeToggle {
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
+/* Theme: the switch and the monitor button, side by side */
+.themeControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.themeToggle:hover {
+/* The switch: a capsule with a red circle that slides from one side to the other */
+.themeSwitch {
+  position: relative;
+  flex: none;
+  width: 152px;
+  height: 40px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.themeSwitch:hover,
+.systemButton:hover {
+  border-color: var(--muted);
+}
+
+.knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   background: var(--accent);
   color: var(--btn-text);
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* the sun turns once while it travels and becomes the moon */
+.knobIcon {
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.core,
+.bite,
+.rays {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s;
+}
+
+/* dark mode: a small sun, the "bite" is outside, so it cuts nothing */
+.core {
+  transform: scale(0.54);
+}
+
+.bite {
+  transform: translate(14px, -7px);
+}
+
+.switchText {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 0.35s, transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.textLight {
+  left: 44px;
+}
+
+.textDark {
+  left: 16px;
+  opacity: 0;
+  transform: translateX(24px);
+}
+
+/* light mode: the circle goes to the right, the sun becomes the moon, the texts swap places */
+:global(:root[data-theme="light"]) .knob {
+  transform: translateX(112px);
+}
+
+:global(:root[data-theme="light"]) .knobIcon {
+  transform: rotate(360deg);
+}
+
+:global(:root[data-theme="light"]) .core {
+  transform: scale(1);
+}
+
+:global(:root[data-theme="light"]) .bite {
+  transform: none;
+}
+
+:global(:root[data-theme="light"]) .rays {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+:global(:root[data-theme="light"]) .textLight {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+
+:global(:root[data-theme="light"]) .textDark {
+  opacity: 1;
+  transform: none;
+}
+
+/* The monitor button: filled when the site follows the computer */
+.systemButton {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card-bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.systemButton[aria-pressed="true"] {
+  background: var(--accent);
   border-color: var(--accent);
+  color: var(--btn-text);
+}
+
+/* For people who turned animations off */
+@media (prefers-reduced-motion: reduce) {
+  .themeSwitch * {
+    transition: none !important;
+  }
 }
 
 .main {
@@ -106,9 +253,9 @@
   width: 100%;
   position: relative;
   z-index: 2;
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: 2rem 2.5rem 6rem;
 }
 
 .footer {
@@ -116,11 +263,10 @@
   z-index: 2;
   border-top: 1px solid var(--border);
   padding: 2rem 1.5rem;
-  background-color: var(--bg);
 }
 
 .footerInner {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -131,33 +277,32 @@
   font-size: 0.9rem;
 }
 
-.footerLinks {
-  display: flex;
-  gap: 1.5rem;
+/* Link to the mini-game, at the bottom of every page */
+.footerGame a {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.footerLinks a {
-  color: var(--muted);
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.footerLinks a:hover {
+.footerGame a:hover {
   color: var(--text);
 }
 /* Stage 11: the user name and the log out button */
+/* The user name: quieter than the links */
 .user {
   padding: 0 8px;
-  font-weight: 600;
-  color: var(--text);
+  font-weight: 400;
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .logout {
-  padding: 6px 12px;
+  height: 38px;
+  padding: 0 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
+  border-radius: 3px;
+  background: var(--bg);
   color: var(--text);
   font: inherit;
   font-size: 0.9rem;
@@ -166,6 +311,5 @@
 }
 
 .logout:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--muted);
 }

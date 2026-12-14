@@ -1,13 +1,23 @@
 import { useEffect, useRef } from "react";
 import styles from "./BackgroundGears.module.css";
 
-export default function BackgroundGears() {
+// red: true on the login page, where the gears stay red in dark mode too
+// stripRef: a canvas inside the header, where the same gears are drawn again,
+// so they can be seen through the header bar too
+export default function BackgroundGears({ red, stripRef }) {
   const canvasRef = useRef(null);
+  const redRef = useRef(red);
+
+  // the animation reads the newest value without starting again
+  useEffect(() => {
+    redRef.current = red;
+  }, [red]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const mainCtx = canvas.getContext("2d");
+    let ctx = mainCtx;
 
     let animationFrameId;
     let width = (canvas.width = window.innerWidth);
@@ -48,10 +58,13 @@ export default function BackgroundGears() {
 
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
-      ctx.strokeStyle = isDark
-        ? `rgba(232, 210, 181, ${opacity + 0.2})`
-        : `rgba(89, 9, 7, ${opacity})`;
-      ctx.lineWidth = isDark ? 2.0 : 1.6;
+      const useRed = !isDark || redRef.current;
+
+      // lighter than before, so the text stays easy to read
+      ctx.strokeStyle = useRed
+        ? `rgba(89, 9, 7, ${opacity * 0.7})`
+        : `rgba(232, 210, 181, ${opacity * 0.45})`;
+      ctx.lineWidth = useRed ? 1.6 : 2.0;
 
       ctx.beginPath();
       const outerRadius = radius;
@@ -81,6 +94,7 @@ export default function BackgroundGears() {
     };
 
     const render = () => {
+      ctx = mainCtx;
       ctx.clearRect(0, 0, width, height);
 
       gears.forEach((gear) => {
@@ -128,6 +142,23 @@ export default function BackgroundGears() {
         drawGear(gear.x, gear.y, gear.radius, gear.teeth, gear.angle, gear.opacity);
       });
 
+      // the same gears, drawn again on the header's canvas (only the part under the header)
+      const strip = stripRef?.current;
+      if (strip) {
+        const box = strip.getBoundingClientRect();
+        if (strip.width !== Math.round(box.width) || strip.height !== Math.round(box.height)) {
+          strip.width = Math.round(box.width);
+          strip.height = Math.round(box.height);
+        }
+        ctx = strip.getContext("2d");
+        ctx.clearRect(0, 0, strip.width, strip.height);
+        gears.forEach((gear) => {
+          if (gear.y - gear.radius < box.bottom) {
+            drawGear(gear.x - box.left, gear.y - box.top, gear.radius, gear.teeth, gear.angle, gear.opacity);
+          }
+        });
+      }
+
       animationFrameId = requestAnimationFrame(render);
     };
 
@@ -138,7 +169,7 @@ export default function BackgroundGears() {
       window.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(animationFrameId);
     };
-  }, []);
+  }, [stripRef]);
 
   return (
     <canvas ref={canvasRef} className={styles.canvas} />

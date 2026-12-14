@@ -1,298 +1,195 @@
 import { useEffect, useRef, useState } from "react";
+import { createRace } from "./raceEngine.js";
 import styles from "./Game.module.css";
 
-const OBSTACLES = [
-  { icon: "🛢️", name: "Oil Spill" },
-  { icon: "⚠️", name: "Cone" },
-  { icon: "🕳️", name: "Pothole" }
-];
+// Small icons for the buttons in the corner of the game
+const ICONS = {
+  pause: <path d="M8 5v14M16 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />,
+  play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
+  stop: <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor" />,
+  replay: (
+    <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  full: (
+    <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  exitFull: (
+    <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+};
 
-const BONUSES = [
-  { icon: "⛽", pts: 25, name: "Fuel Boost" },
-  { icon: "🪖", pts: 15, name: "Pro Helmet" },
-  { icon: "⭐", pts: 30, name: "MotoGP Star" }
-];
+function IconButton({ label, icon, onClick }) {
+  return (
+    <button type="button" className={styles.iconButton} aria-label={label} title={label} onClick={onClick}>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        {ICONS[icon]}
+      </svg>
+    </button>
+  );
+}
+
+function Keys({ children }) {
+  return <kbd className={styles.key}>{children}</kbd>;
+}
 
 export default function Game() {
   const canvasRef = useRef(null);
-  const [gameState, setGameState] = useState("idle");
-  const [score, setScore] = useState(0);
-  const [distance, setDistance] = useState(0);
-  const [speed, setSpeed] = useState(50);
-  const [lives, setLives] = useState(3);
-  const [, setHighScore] = useState(0);
-
-  const gameRef = useRef({
-    lane: 0,
-    targetLane: 0,
-    items: [],
-    roadPos: 0,
-    score: 0,
-    distance: 0,
-    speed: 50,
-    lives: 3,
-    animId: null,
-    lastSpawn: 0
+  const frameRef = useRef(null);
+  const raceRef = useRef(null);
+  const [ui, setUi] = useState({
+    hud: { speed: 50, dist: 0, score: 0, lives: 3 },
+    gstate: "idle",
+    best: 0,
+    total: 0,
+    newBest: false,
+    cd: 3,
+    fs: false,
   });
 
-  function startGame() {
-    gameRef.current = {
-      lane: 0,
-      targetLane: 0,
-      items: [],
-      roadPos: 0,
-      score: 0,
-      distance: 0,
-      speed: 50,
-      lives: 3,
-      animId: null,
-      lastSpawn: Date.now()
-    };
-    setScore(0);
-    setDistance(0);
-    setSpeed(50);
-    setLives(3);
-    setGameState("playing");
+  // The race starts when the page opens and stops (saved, on pause) when the page is left
+  useEffect(() => {
+    const race = createRace(canvasRef.current, frameRef.current, (change) =>
+      setUi((old) => ({ ...old, ...change }))
+    );
+    raceRef.current = race;
+    return () => race.destroy();
+  }, []);
+
+  function toggleFullScreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else frameRef.current?.requestFullscreen?.();
   }
 
-  useEffect(() => {
-    if (gameState !== "playing") return;
+  const { hud, gstate, best, total, newBest, cd, fs } = ui;
+  const inRace = gstate === "playing" || gstate === "paused" || gstate === "countdown";
+  const race = () => raceRef.current;
 
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+  const stats = [
+    { label: "Speed", value: hud.speed, unit: "km/h" },
+    { label: "Distance", value: hud.dist, unit: "m" },
+    { label: "Score", value: hud.score, red: true },
+    { label: "Best", value: best },
+  ];
 
-    function handleKeyDown(e) {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
-        gameRef.current.targetLane = Math.max(-1, gameRef.current.targetLane - 1);
-      }
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
-        gameRef.current.targetLane = Math.min(1, gameRef.current.targetLane + 1);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    function gameLoop() {
-      const g = gameRef.current;
-      const now = Date.now();
-
-      g.lane += (g.targetLane - g.lane) * 0.2;
-
-      g.distance += Math.round(g.speed / 45);
-      g.speed = Math.min(220, 50 + Math.floor(g.distance / 100) * 2);
-      setDistance(g.distance);
-      setSpeed(g.speed);
-
-      g.roadPos = (g.roadPos + g.speed / 12) % 60;
-
-      const spawnInterval = Math.max(450, 1300 - Math.floor(g.speed * 3.5));
-      if (now - g.lastSpawn > spawnInterval) {
-        const laneVal = Math.floor(Math.random() * 3) - 1;
-        const isBad = Math.random() < 0.55;
-        const pool = isBad ? OBSTACLES : BONUSES;
-        const itemData = pool[Math.floor(Math.random() * pool.length)];
-
-        g.items.push({
-          lane: laneVal,
-          z: 0.05,
-          speed: 0.003 + g.speed * 0.00006,
-          isBad,
-          ...itemData
-        });
-        g.lastSpawn = now;
-      }
-
-      const W = canvas.width;
-      const H = canvas.height;
-      const horizonY = 90;
-
-      const skyGradient = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyGradient.addColorStop(0, "#070a0f");
-      skyGradient.addColorStop(1, "#172131");
-      ctx.fillStyle = skyGradient;
-      ctx.fillRect(0, 0, W, horizonY);
-
-      ctx.strokeStyle = "#84cc16";
-      ctx.lineWidth = 2;
-      ctx.shadowColor = "#84cc16";
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.moveTo(0, horizonY);
-      ctx.lineTo(W, horizonY);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = "#0c140d";
-      ctx.fillRect(0, horizonY, W, H - horizonY);
-
-      const topWidth = 100;
-      const bottomWidth = 620;
-      const topX = W / 2 - topWidth / 2;
-      const bottomX = W / 2 - bottomWidth / 2;
-
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.moveTo(topX, horizonY);
-      ctx.lineTo(topX + topWidth, horizonY);
-      ctx.lineTo(bottomX + bottomWidth, H);
-      ctx.lineTo(bottomX, H);
-      ctx.closePath();
-      ctx.fill();
-
-      for (let y = horizonY; y < H; y += 15) {
-        const p = (y - horizonY) / (H - horizonY);
-        const currentRoadW = topWidth + (bottomWidth - topWidth) * p;
-        const currentLeftX = W / 2 - currentRoadW / 2;
-        const currentRightX = W / 2 + currentRoadW / 2;
-        const kerbW = 12 * p + 2;
-
-        const isRed = Math.floor((y + g.roadPos) / 20) % 2 === 0;
-        ctx.fillStyle = isRed ? "#ef4444" : "#ffffff";
-
-        ctx.fillRect(currentLeftX - kerbW, y, kerbW, 15);
-        ctx.fillRect(currentRightX, y, kerbW, 15);
-      }
-
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
-      ctx.lineWidth = 2;
-      for (let y = horizonY; y < H; y += 20) {
-        const p = (y - horizonY) / (H - horizonY);
-        const currentRoadW = topWidth + (bottomWidth - topWidth) * p;
-        const laneW = currentRoadW / 3;
-
-        if (Math.floor((y + g.roadPos) / 20) % 2 === 0) {
-          const lx = W / 2 - laneW / 2;
-          ctx.beginPath();
-          ctx.moveTo(lx, y);
-          ctx.lineTo(lx, y + 10);
-          ctx.stroke();
-
-          const rx = W / 2 + laneW / 2;
-          ctx.beginPath();
-          ctx.moveTo(rx, y);
-          ctx.lineTo(rx, y + 10);
-          ctx.stroke();
-        }
-      }
-
-      for (let i = g.items.length - 1; i >= 0; i--) {
-        const item = g.items[i];
-        item.z += item.speed;
-
-        const p = item.z;
-        const itemY = horizonY + (H - horizonY) * p;
-        const currentRoadW = topWidth + (bottomWidth - topWidth) * p;
-        const laneW = currentRoadW / 3;
-
-        const itemX = W / 2 + item.lane * laneW;
-        const scale = Math.max(0.2, p * 1.5);
-
-        ctx.font = `${Math.round(28 * scale)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.fillText(item.icon, itemX, itemY);
-
-        if (p >= 0.80 && p <= 0.95 && Math.abs(g.lane - item.lane) < 0.5) {
-          if (item.isBad) {
-            g.lives -= 1;
-            setLives(g.lives);
-            if (g.lives <= 0) {
-              setGameState("gameover");
-              setHighScore((prev) => Math.max(prev, g.score + g.distance));
-              return;
-            }
-          } else {
-            g.score += item.pts;
-            setScore(g.score);
-          }
-          g.items.splice(i, 1);
-          continue;
-        }
-
-        if (p > 1.1) {
-          g.items.splice(i, 1);
-        }
-      }
-
-      const playerP = 0.88;
-      const playerRoadW = topWidth + (bottomWidth - topWidth) * playerP;
-      const playerLaneW = playerRoadW / 3;
-      const playerX = W / 2 + g.lane * playerLaneW;
-      const playerY = horizonY + (H - horizonY) * playerP;
-
-      ctx.font = "48px sans-serif";
-      ctx.textAlign = "center";
-      ctx.shadowColor = "rgba(0,0,0,0.5)";
-      ctx.shadowBlur = 10;
-      ctx.fillText("🏍️", playerX, playerY);
-      ctx.shadowBlur = 0;
-
-      g.animId = requestAnimationFrame(gameLoop);
-    }
-
-    gameRef.current.animId = requestAnimationFrame(gameLoop);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      if (gameRef.current.animId) cancelAnimationFrame(gameRef.current.animId);
-    };
-  }, [gameState]);
+  const lives = (
+    <span className={styles.lives}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className={`${styles.life} ${i < hud.lives ? styles.lifeOn : ""}`} />
+      ))}
+    </span>
+  );
 
   return (
-    <section className={styles.section} id="arcade">
-      <div className={`panel ${styles.container}`}>
-        <div className={styles.header}>
-          <div>
-            <span className="tagline">ARCADE</span>
-            <h2 className="section-title">Grand Prix 🏍️🏁</h2>
-            <p className="section-subtitle">
-              Use <strong>A / D</strong> or <strong>Left / Right Arrows</strong> to switch lanes. Collect bonuses and avoid obstacles!
+    <section className={styles.page}>
+      <div className={styles.head}>
+        <div className={styles.intro}>
+          <span className={styles.tagline}>
+            <span className={styles.rule} aria-hidden="true" />
+            ARCADE
+          </span>
+          <h2 className={styles.title}>Grand Prix</h2>
+          <p className={styles.text}>
+            Use <Keys>A</Keys> / <Keys>D</Keys> or <Keys>←</Keys> / <Keys>→</Keys> to switch lanes. Collect bonuses and avoid
+            obstacles!
+          </p>
+        </div>
+
+        <div className={styles.stats}>
+          {stats.map((s) => (
+            <div key={s.label} className={styles.stat}>
+              <span className={styles.statName}>{s.label}</span>
+              <span className={`${styles.statNum} ${s.red ? styles.red : ""}`}>
+                {s.value}
+                {s.unit && <span className={styles.unit}> {s.unit}</span>}
+              </span>
+            </div>
+          ))}
+          <div className={styles.stat}>
+            <span className={styles.statName}>Lives</span>
+            {lives}
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.frame} ref={frameRef}>
+        <canvas ref={canvasRef} className={styles.canvas} width="800" height="420" aria-label="Grand Prix game" />
+
+        {/* Buttons in the corner: pause / continue, stop, replay, full screen */}
+        <div className={styles.controls}>
+          {inRace && (
+            <>
+              {gstate === "paused" ? (
+                <IconButton label="Resume" icon="play" onClick={() => race().resume()} />
+              ) : (
+                <IconButton label="Pause" icon="pause" onClick={() => race().pause()} />
+              )}
+              <IconButton label="Stop" icon="stop" onClick={() => race().stop()} />
+              <IconButton label="Replay" icon="replay" onClick={() => race().start()} />
+            </>
+          )}
+          <IconButton label={fs ? "Exit full screen" : "Full screen"} icon={fs ? "exitFull" : "full"} onClick={toggleFullScreen} />
+        </div>
+
+        {/* In full screen the numbers move inside the game */}
+        {fs && (
+          <div className={styles.fsStats}>
+            {stats.map((s) => (
+              <div key={s.label} className={styles.fsStat}>
+                <span className={styles.fsName}>{s.label}</span>
+                <span className={`${styles.fsNum} ${s.red ? styles.fsRed : ""}`}>
+                  {s.value}
+                  {s.unit ? ` ${s.unit}` : ""}
+                </span>
+              </div>
+            ))}
+            <div className={styles.fsStat}>
+              <span className={styles.fsName}>Lives</span>
+              {lives}
+            </div>
+          </div>
+        )}
+
+        {gstate === "idle" && (
+          <div className={styles.overlay}>
+            <span className={styles.overlayTag}>ARCADE</span>
+            <h3 className={styles.overlayTitle}>Ready to Race in 3D?</h3>
+            <p className={styles.overlayText}>
+              Controls: <Keys>A</Keys> / <Keys>D</Keys> or <Keys>←</Keys> / <Keys>→</Keys>
             </p>
+            <button type="button" className={styles.bigButton} onClick={() => race().start()}>
+              Start 3D Grand Prix
+            </button>
           </div>
+        )}
 
-          <div className={styles.scoreboard}>
-            <div className={styles.scoreBox}>
-              <span className={styles.scoreLabel}>SPEED</span>
-              <span className={`${styles.scoreValue} ${styles.green}`}>{speed} km/h</span>
-            </div>
-            <div className={styles.scoreBox}>
-              <span className={styles.scoreLabel}>DISTANCE</span>
-              <span className={`${styles.scoreValue} ${styles.yellow}`}>{distance} m</span>
-            </div>
-            <div className={styles.scoreBox}>
-              <span className={styles.scoreLabel}>SCORE</span>
-              <span className={`${styles.scoreValue} ${styles.white}`}>{score}</span>
-            </div>
-            <div className={styles.scoreBox}>
-              <span className={styles.scoreLabel}>LIVES</span>
-              <span className={`${styles.scoreValue} ${styles.red}`}>{"❤️".repeat(Math.max(0, lives))}</span>
-            </div>
+        {gstate === "paused" && (
+          <div className={`${styles.overlay} ${styles.light}`}>
+            <span className={styles.overlayTag}>PAUSED</span>
+            <h3 className={`${styles.overlayTitle} ${styles.italic}`}>Take a breath</h3>
+            <button type="button" className={styles.bigButton} onClick={() => race().resume()}>
+              Continue
+            </button>
           </div>
-        </div>
+        )}
 
-        <div className={styles.canvasWrapper}>
-          <canvas ref={canvasRef} width={800} height={420} className={styles.canvas} />
+        {gstate === "countdown" && (
+          <div className={styles.countdown} aria-live="polite">
+            {cd}
+          </div>
+        )}
 
-          {gameState === "idle" && (
-            <div className={styles.overlay}>
-              <h3>Ready to Race in 3D?</h3>
-              <p>Controls: <strong>A / D</strong> or <strong>Left / Right Arrow Keys</strong></p>
-              <button className="btn-primary" onClick={startGame}>
-                Start 3D Grand Prix 🏁
-              </button>
-            </div>
-          )}
-
-          {gameState === "gameover" && (
-            <div className={styles.overlay}>
-              <h3 className={styles.danger}>CRASHED! 💥</h3>
-              <p>Distance: <strong>{distance} m</strong> | Total Score: <strong>{score + distance}</strong></p>
-              <button className="btn-primary" onClick={startGame}>
-                Re-enter Race 🔄
-              </button>
-            </div>
-          )}
-        </div>
+        {gstate === "over" && (
+          <div className={`${styles.overlay} ${styles.dark}`}>
+            {newBest && <span className={styles.newBest}>NEW BEST</span>}
+            <h3 className={`${styles.overlayTitle} ${styles.italic} ${styles.crashed}`}>Crashed!</h3>
+            <p className={styles.overlayText}>
+              Distance: <strong>{hud.dist} m</strong> · Total Score: <strong>{total}</strong> · Best: <strong>{best}</strong>
+            </p>
+            <button type="button" className={styles.bigButton} onClick={() => race().start()}>
+              Re-enter Race
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

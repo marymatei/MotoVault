@@ -1,119 +1,216 @@
+/* Hero: centered, like the first page of a magazine */
 .hero {
   position: relative;
   z-index: 2;
-  padding: 2.5rem 0 3rem;
+  padding: 4.5rem 0 4.5rem;
+  border-bottom: 1px solid var(--border);
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.heroTagline {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* the thin red lines on both sides of the tagline */
+.rule {
+  width: 36px;
+  height: 1px;
+  background-color: var(--rule);
 }
 
 .heroTitle {
-  font-size: 3.5rem;
-  font-weight: 900;
-  line-height: 1.15;
+  max-width: 1000px;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: clamp(3rem, 6.2vw, 5.75rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   color: var(--text);
-  margin: 1rem 0 1.25rem;
 }
 
 .highlight {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .heroText {
+  max-width: 620px;
   color: var(--muted);
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   line-height: 1.6;
-  margin-bottom: 2.25rem;
 }
 
 .heroActions {
   display: flex;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-/* Form on the left, list on the right */
+/* Form on the left (4 of 12 columns), the list on the right (8 of 12) */
 .grid {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 3rem;
   align-items: start;
-  scroll-margin-top: 6rem;
+  padding-top: 3.5rem;
+  scroll-margin-top: 5rem;
 }
 
 .grid > * {
   min-width: 0;
 }
 
+/* the form stays on screen while the list scrolls */
+.formPanel {
+  position: sticky;
+  top: 6rem;
+}
+
 .panelTitle {
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
   color: var(--text);
 }
 
 .panelSubtitle {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--muted);
-  margin-bottom: 1.25rem;
+  margin: 0.4rem 0 1.75rem;
 }
 
-.search {
-  width: 100%;
-  background-color: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
+/* The list: no box around it, only thin lines */
+.ledger {
+  position: relative;
+  z-index: 2;
+}
+
+.ledgerHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.ledgerTitle {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.015em;
   color: var(--text);
-  font: inherit;
-  margin-bottom: 1.25rem;
 }
 
+.ledgerHead .panelSubtitle {
+  margin-bottom: 1.5rem;
+}
+
+/* Counters: big numbers separated by thin vertical lines */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  display: flex;
   margin-bottom: 1.5rem;
 }
 
 .statBox {
-  background-color: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 1rem;
   display: flex;
   flex-direction: column;
+  padding: 0 1.5rem;
+  border-left: 1px solid var(--border);
+}
+
+.statBox:last-child {
+  padding-right: 0;
 }
 
 .statName {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 0.38rem;
 }
 
 .statNum {
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: 2.9rem;
+  font-weight: 400;
+  line-height: 1.1;
   color: var(--text);
 }
 
 .accent {
-  color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Search: a line above and below, with a magnifier */
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.search::placeholder {
+  color: var(--muted);
+}
+
+.search:focus-visible {
+  outline-offset: -2px;
 }
 
 .message {
-  margin-bottom: 1rem;
+  margin: 1rem 0;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .grid {
     grid-template-columns: 1fr;
   }
 
-  .heroTitle {
-    font-size: 2.3rem;
+  .formPanel {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .stats {
+    width: 100%;
   }
 
-  .stats {
-    gap: 0.5rem;
+  .statBox {
+    flex: 1;
+    padding: 0 0.75rem;
+  }
+
+  .statBox:first-child {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .statNum {
+    font-size: 2.2rem;
   }
 }
 
